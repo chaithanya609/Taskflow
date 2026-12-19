@@ -15,13 +15,13 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, setAuthToken } from './api';
-import { AuthScreen } from './components/AuthScreen';
-import { ConfirmDialog } from './components/ConfirmDialog';
-import { DashboardView } from './components/DashboardView';
-import { ProfileView } from './components/ProfileView';
-import { RemindersView } from './components/RemindersView';
-import { TaskModal } from './components/TaskModal';
-import { TasksWorkspace } from './components/TasksWorkspace';
+import { AuthScreen } from './src/components/AuthScreen';
+import { ConfirmDialog } from './src/components/ConfirmDialog';
+import { DashboardView } from './src/components/DashboardView';
+import { ProfileView } from './src/components/ProfileView';
+import { RemindersView } from './src/components/RemindersView';
+import { TaskModal } from './src/components/TaskModal';
+import { TasksWorkspace } from './src/components/TasksWorkspace';
 import type {
   AppSection,
   Task,
