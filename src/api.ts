@@ -1,3 +1,4 @@
+
 import type {
   HealthStatus,
   ReadyStatus,
@@ -7,6 +8,7 @@ import type {
   TaskStats,
   TaskStatus,
   User,
+  DevOpsArtifact,
 } from './types';
 
 // Access token is kept strictly in JS memory (never written to localStorage/sessionStorage).
