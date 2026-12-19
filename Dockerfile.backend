@@ -1,0 +1,37 @@
+# Build the production frontend assets and install application dependencies.
+FROM node:22-alpine AS builder
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+
+COPY index.html vite.config.ts tsconfig.json ./
+COPY src ./src
+COPY server.ts ./
+COPY server ./server
+RUN npm run build
+
+# Small runtime image; Node 22 supports TypeScript type stripping.
+FROM node:22-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+RUN addgroup -S taskflow && adduser -S taskflow -G taskflow \
+    && mkdir -p /app/data \
+    && chown -R taskflow:taskflow /app
+
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund \
+    && npm cache clean --force
+
+COPY --from=builder --chown=taskflow:taskflow /app/server.ts ./server.ts
+COPY --from=builder --chown=taskflow:taskflow /app/server ./server
+COPY --from=builder --chown=taskflow:taskflow /app/dist ./dist
+
+USER taskflow
+EXPOSE 3000
+
+HEALTHCHECK --interval=20s --timeout=5s --start-period=15s --retries=3 \
+    CMD wget -qO- http://localhost:3000/api/health || exit 1
+
+CMD ["node", "--experimental-strip-types", "server.ts"]
