@@ -115,11 +115,22 @@ export async function initDatabase(): Promise<void> {
     process.stdout.write(
       `Connected to MongoDB (${activeTargetHost}/${activeDbName}) — collections ready for MongoDB Compass.\n`
     );
-  } catch {
+   } catch (error) {
     usingMongo = false;
+
+    const mongoError = error as Error & { code?: string };
+
+    const safeMessage = String(mongoError.message || error)
+      .replace(/mongodb(\+srv)?:\/\/\S+/gi, '[REDACTED_URI]');
+
+    console.error(
+      `MongoDB connection failed: ${mongoError.name || 'Error'} | Code: ${mongoError.code || 'N/A'} | ${safeMessage}`
+    );
+
     store = loadFallbackStore();
+
     process.stdout.write(
-      `Local MongoDB not reachable at ${activeTargetHost}; running local JSON fallback store for preview.\n`
+      `Using local JSON fallback store. Target: ${activeTargetHost}\n`
     );
   }
 }
