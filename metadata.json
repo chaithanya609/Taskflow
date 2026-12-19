@@ -1,0 +1,6 @@
+{
+  "name": "TaskFlow",
+  "description": "To-Do List Management System with secure JWT authentication, interactive analytics dashboard, and a multi-stage CI/CD DevOps automation blueprint.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
