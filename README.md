@@ -131,3 +131,4 @@ docker compose up -d --build
 - `.env` and `data/` excluded from Git via `.gitignore` and Docker contexts via `.dockerignore`.
 - Trivy scanning in both filesystem and Docker image stages.
 - Non-root runtime users in both backend and frontend Dockerfiles.
+TaskFlow CI/CD automation verified using Jenkins Poll SCM and Docker.
