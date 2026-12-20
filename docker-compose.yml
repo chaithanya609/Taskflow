@@ -1,25 +1,5 @@
-# Optimized Docker Compose stack for 8 GB RAM Windows 11 + Docker Desktop
-services:
-  mongodb:
-    image: mongo:7.0-jammy
-    container_name: taskflow-mongodb
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
-      MONGO_INITDB_DATABASE: taskflow
-    volumes:
-      - mongodb_data:/data/db
-    networks:
-      - taskflow-internal
-    mem_limit: 512m
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
 
+services:
   backend:
     image: ${DOCKER_HUB_NAMESPACE}/taskflow-backend:${IMAGE_TAG:-latest}
     build:
@@ -27,25 +7,25 @@ services:
       dockerfile: devops/Dockerfile.backend
     container_name: taskflow-backend
     restart: unless-stopped
-    depends_on:
-      mongodb:
-        condition: service_healthy
+
     environment:
       NODE_ENV: production
       PORT: 3000
-      MONGODB_URI: ${MONGODB_URI}
+      MONGODB_URI: mongodb://host.docker.internal:27017/taskflow
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8080}
+
     ports:
-      - "3000:3000"
-    volumes:
-      - app_data:/app/data
+      - "3002:3000"
+
     networks:
       - taskflow-internal
+
     mem_limit: 384m
+
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 20s
       timeout: 5s
       retries: 3
@@ -58,14 +38,19 @@ services:
       dockerfile: devops/Dockerfile.frontend
     container_name: taskflow-frontend
     restart: unless-stopped
+
     depends_on:
       backend:
         condition: service_healthy
+
     ports:
       - "8080:8080"
+
     networks:
       - taskflow-internal
+
     mem_limit: 128m
+
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
       interval: 20s
@@ -76,19 +61,19 @@ services:
     image: louislam/uptime-kuma:1
     container_name: taskflow-uptime-kuma
     restart: unless-stopped
+
     ports:
       - "3001:3001"
+
     volumes:
       - uptime_kuma_data:/app/data
+
     networks:
       - taskflow-internal
+
     mem_limit: 256m
 
 volumes:
-  mongodb_data:
-    driver: local
-  app_data:
-    driver: local
   uptime_kuma_data:
     driver: local
 
